@@ -10,11 +10,25 @@ import { COLORS, TYPOGRAPHY } from '../../config/theme.js';
  */
 const PageHeader = ({ title, subtitle, action }) => {
   return (
-    <Box className="flex items-start justify-between mb-6">
+    <Box 
+      sx={{ 
+        display: 'flex', 
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        justifyContent: 'space-between',
+        gap: 2,
+        mb: 6 
+      }}
+    >
       <Box>
         <Typography
           variant="h2"
-          sx={{ fontWeight: TYPOGRAPHY.weights.bold, color: COLORS.textPrimary, lineHeight: 1.3 }}
+          sx={{ 
+            fontSize: { xs: TYPOGRAPHY.sizes.h3, sm: TYPOGRAPHY.sizes.h2 },
+            fontWeight: TYPOGRAPHY.weights.bold, 
+            color: COLORS.textPrimary, 
+            lineHeight: 1.3 
+          }}
         >
           {title}
         </Typography>

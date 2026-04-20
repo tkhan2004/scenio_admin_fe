@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { Icon } from '@iconify/react';
-import { COLORS, RADIUS, SHADOWS, TYPOGRAPHY } from '../../config/theme.js';
+import { COLORS, RADIUS, SHADOWS, TYPOGRAPHY, TRANSITIONS } from '../../config/theme.js';
 
 /**
  * KpiCard — compact metric card used in the dashboard KPI row
@@ -11,10 +11,10 @@ import { COLORS, RADIUS, SHADOWS, TYPOGRAPHY } from '../../config/theme.js';
  * @param {'primary'|'success'|'warning'|'error'} [variant='primary']
  */
 const VARIANT_MAP = {
-  primary: { icon: COLORS.primary,    bg: COLORS.primaryBg },
-  success: { icon: COLORS.success,    bg: COLORS.successLight },
-  warning: { icon: COLORS.warning,    bg: COLORS.accentBg },
-  error:   { icon: COLORS.error,      bg: COLORS.errorLight },
+  primary: { icon: COLORS.primary },
+  success: { icon: COLORS.success },
+  warning: { icon: COLORS.warning },
+  error: { icon: COLORS.error },
 };
 
 const KpiCard = ({ label, value, icon, variant = 'primary' }) => {
@@ -27,42 +27,57 @@ const KpiCard = ({ label, value, icon, variant = 'primary' }) => {
         borderRadius: RADIUS.lg,
         boxShadow: SHADOWS.card,
         border: `1px solid rgba(255, 255, 255, 0.6)`,
-        padding: '20px',
+        padding: '16px 20px', // Slightly more vertical padding, more horizontal
         display: 'flex',
         alignItems: 'center',
-        gap: '16px',
+        gap: '12px',
+        minHeight: '88px', // Ensure consistent height across row
+        transition: TRANSITIONS.standard,
+        '&:hover': {
+          boxShadow: SHADOWS.cardHover,
+          transform: 'translateY(-2px)',
+        },
       }}
     >
-      {/* Icon badge */}
+      {/* Icon — No background, larger icon */}
       <Box
         sx={{
-          width: 44,
-          height: 44,
-          borderRadius: RADIUS.sm,
-          backgroundColor: v.bg,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
         }}
       >
-        <Icon icon={icon} width={22} color={v.icon} />
+        <Icon icon={icon} width={28} color={v.icon} />
       </Box>
 
       {/* Content */}
-      <Box>
+      <Box sx={{ overflow: 'hidden' }}>
         <Typography
           sx={{
-            fontSize: '26px',
+            fontSize: '13px',
+            fontWeight: 500,
+            color: COLORS.textSecondary,
+            lineHeight: 1.2,
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+            overflow: 'hidden',
+            display: 'block',
+            mb: '4px'
+          }}
+        >
+          {label}
+        </Typography>
+        <Typography
+          sx={{
+            fontSize: '26px', // Increased slightly for impact
             fontWeight: TYPOGRAPHY.weights.bold,
             color: COLORS.textPrimary,
-            lineHeight: 1.2,
+            lineHeight: 1.1,
+            whiteSpace: 'nowrap',
           }}
         >
           {value}
-        </Typography>
-        <Typography sx={{ fontSize: TYPOGRAPHY.sizes.sm, color: COLORS.textSecondary, marginTop: '2px' }}>
-          {label}
         </Typography>
       </Box>
     </Box>

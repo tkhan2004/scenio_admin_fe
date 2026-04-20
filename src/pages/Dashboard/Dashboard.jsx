@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import AdminShell from '../../components/layout/AdminShell.jsx';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import KpiCard from '../../components/common/KpiCard.jsx';
-import { getMockOverview } from '../../services/mock.service.js';
+import { getOverview } from '../../services/dashboard.service.js';
 import { COLORS, RADIUS, SHADOWS, TYPOGRAPHY } from '../../config/theme.js';
 
 const LEVEL_COLORS = [COLORS.primary, COLORS.primaryLight, COLORS.success, COLORS.accent];
@@ -14,7 +14,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getMockOverview()
+    getOverview()
       .then(setData)
       .finally(() => setLoading(false));
   }, []);
@@ -36,8 +36,20 @@ const Dashboard = () => {
         subtitle="Overview of the Scenio learning ecosystem"
       />
 
-      {/* ── KPI Row ────────────────────────────── */}
-      <Grid container spacing={2} sx={{ mb: 4 }}>
+      {/* ── KPI Row — Balanced 5-column grid ────────────────── */}
+      <Box 
+        sx={{ 
+          display: 'grid', 
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)',
+            lg: 'repeat(5, 1fr)'
+          },
+          gap: '16px',
+          mb: 4 
+        }}
+      >
         {[
           { label: 'Total Learners',       value: data.summary.totalLearners,              icon: 'mdi:account-group-outline', variant: 'primary' },
           { label: 'Active Today',          value: data.summary.activeToday,                icon: 'mdi:lightning-bolt',        variant: 'success' },
@@ -45,11 +57,9 @@ const Dashboard = () => {
           { label: 'Custom Sessions',       value: data.summary.totalCustomPracticeSessions, icon: 'mdi:chat-processing-outline', variant: 'warning' },
           { label: 'Vocabulary Saved',      value: data.summary.totalVocabularySaved,        icon: 'mdi:book-alphabet',         variant: 'primary' },
         ].map((kpi) => (
-          <Grid item xs={12} sm={6} lg key={kpi.label}>
-            <KpiCard {...kpi} />
-          </Grid>
+          <KpiCard key={kpi.label} {...kpi} />
         ))}
-      </Grid>
+      </Box>
 
       {/* ── Charts Row ────────────────────────── */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -157,11 +167,12 @@ const Dashboard = () => {
                 <Box
                   sx={{
                     width: 36, height: 36, borderRadius: RADIUS.full,
-                    backgroundColor: COLORS.primaryBg,
+                    // REMOVED background behind avatar character
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: `1px solid ${COLORS.divider}`,
                   }}
                 >
-                  <Typography sx={{ fontSize: 14, fontWeight: 600, color: COLORS.primary }}>
+                  <Typography sx={{ fontSize: 14, fontWeight: 700, color: COLORS.primary }}>
                     {u.displayName.charAt(0)}
                   </Typography>
                 </Box>

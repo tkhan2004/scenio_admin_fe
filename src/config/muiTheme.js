@@ -24,8 +24,8 @@ const muiTheme = createTheme({
       main: COLORS.success,
     },
     background: {
-      default: COLORS.bgPage,
-      paper:   COLORS.bgCard,
+      default: '#FFFFFF',    // bgPage — clean white
+      paper:   '#EEF6FD',    // bgCard — sky-blue tint
     },
     text: {
       primary:   COLORS.textPrimary,

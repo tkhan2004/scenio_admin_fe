@@ -2,18 +2,38 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { Box, Typography, Divider, IconButton, Tooltip } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
-import { COLORS, RADIUS, TRANSITIONS, TYPOGRAPHY } from '../../config/theme.js';
+import { COLORS, RADIUS, SHADOWS, TRANSITIONS, TYPOGRAPHY } from '../../config/theme.js';
+
+// ── Sidebar colors (on blue background) ────────────────────
+const SB = {
+  bg: COLORS.primary,          // #457FAF — sidebar background
+  textPrimary: '#FFFFFF',               // white text for labels
+  textMuted: 'rgba(255,255,255,0.55)',// dimmed for muted text
+  navDefault: 'rgba(255,255,255,0.0)', // transparent bg for default nav item
+  navText: 'rgba(255,255,255,0.75)',// slightly dimmed white for inactive nav
+  navHoverBg: 'rgba(255,255,255,0.12)',// hover highlight
+  navActiveBg: 'rgba(255,255,255,0.20)',// active highlight
+  navActiveText: '#FFFFFF',              // bright white for active item
+  divider: 'rgba(255,255,255,0.15)',
+  avatarBg: 'rgba(255,255,255,0.15)',
+  logoutColor: 'rgba(255,255,255,0.55)',
+};
 
 const NAV_ITEMS = [
-  { icon: 'mdi:view-dashboard-outline', label: 'Dashboard',  path: '/dashboard' },
-  { icon: 'mdi:account-group-outline',  label: 'Learners',   path: '/users' },
-  { icon: 'mdi:movie-open-outline',     label: 'Scenes',     path: '/scenes' },
-  { icon: 'mdi:target',                 label: 'Missions',   path: '/missions' },
-  { icon: 'mdi:trophy-outline',         label: 'Badges',     path: '/badges' },
-  { icon: 'mdi:microphone-outline',     label: 'Voices',     path: '/voices' },
+  { icon: 'mdi:view-dashboard-outline', label: 'Dashboard', path: '/dashboard' },
+  { icon: 'mdi:account-group-outline', label: 'Learners', path: '/users' },
+  { icon: 'mdi:movie-open-outline', label: 'Scenes', path: '/scenes' },
+  { icon: 'mdi:target', label: 'Missions', path: '/missions' },
+  { icon: 'mdi:trophy-outline', label: 'Badges', path: '/badges' },
+  { icon: 'mdi:microphone-outline', label: 'Voices', path: '/voices' },
 ];
 
-const Sidebar = () => {
+/**
+ * Sidebar component.
+ * @param {boolean} isCollapsed
+ * @param {function} onToggle
+ */
+const Sidebar = ({ isCollapsed, onToggle }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -27,113 +47,174 @@ const Sidebar = () => {
       sx={{
         width: '100%',
         height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: '#FFFFFF',
-        borderRight: `1px solid ${COLORS.border}`,
-        padding: '20px 12px',
-        boxShadow: '2px 0 16px rgba(46, 98, 141, 0.04)',
+        backgroundColor: SB.bg,
+        boxShadow: SHADOWS.side,
+        position: 'relative',
+        transition: TRANSITIONS.standard,
+        // CRITICAL: No overflow hidden here, so the toggle button can float OVERSIDE
       }}
     >
-      {/* ── Logo ─────────────────────────────────── */}
-      <Box className="flex items-center gap-3 px-3 mb-6">
+      {/* ── Inner Content Wrapper (clips text during transition) ── */}
+      <Box
+        sx={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          padding: isCollapsed ? '20px 8px' : '20px 12px',
+          overflowX: 'hidden',
+        }}
+      >
+        {/* ── Logo ─────────────────────────────────── */}
         <Box
+          className="flex mb-10 items-center justify-center"
           sx={{
-            width: 36,
-            height: 36,
-            borderRadius: RADIUS.sm,
-            background: `linear-gradient(135deg, ${COLORS.primary} 0%, ${COLORS.primaryLight} 100%)`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            pt: '16px',
+            minHeight: '40px',
           }}
         >
-          <Icon icon="mdi:book-open-variant" width={20} color="#fff" />
-        </Box>
-        <Box>
-          <Typography
-            sx={{
-              fontWeight: TYPOGRAPHY.weights.bold,
-              fontSize: '16px',
-              color: COLORS.textPrimary,
-              lineHeight: 1.2,
-            }}
-          >
-            Scenio
-          </Typography>
-          <Typography sx={{ fontSize: '11px', color: COLORS.textMuted, letterSpacing: '0.04em' }}>
-            Admin Portal
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* ── Navigation ────────────────────────────── */}
-      <Box className="flex flex-col gap-1 flex-grow">
-        {NAV_ITEMS.map((item) => (
-          <NavLink key={item.path} to={item.path} style={{ textDecoration: 'none' }}>
-            {({ isActive }) => (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '9px 12px',
-                  borderRadius: RADIUS.md,
-                  cursor: 'pointer',
-                  transition: TRANSITIONS.standard,
-                  backgroundColor: isActive ? `${COLORS.primary}18` : 'transparent',
-                  color: isActive ? COLORS.primary : COLORS.textSecondary,
-                  fontWeight: isActive ? TYPOGRAPHY.weights.semibold : TYPOGRAPHY.weights.medium,
-                  fontSize: TYPOGRAPHY.sizes.sm,
-                  '&:hover': {
-                    backgroundColor: isActive ? `${COLORS.primary}18` : COLORS.primaryBg,
-                    color: isActive ? COLORS.primary : COLORS.textPrimary,
-                  },
-                }}
-              >
-                <Icon icon={item.icon} width={18} />
-                {item.label}
-              </Box>
-            )}
-          </NavLink>
-        ))}
-      </Box>
-
-      <Divider sx={{ my: 2, borderColor: COLORS.divider }} />
-
-      {/* ── User + Logout ────────────────────────── */}
-      <Box className="flex items-center justify-between px-2">
-        <Box className="flex items-center gap-2">
-          <Box
-            sx={{
+          {!isCollapsed ? (
+            <img src="/logo-text.svg" alt="Scenio" height={26} style={{ display: 'block' }} />
+          ) : (
+            <Box sx={{
               width: 32,
               height: 32,
-              borderRadius: RADIUS.full,
-              backgroundColor: COLORS.primaryBg,
+              backgroundColor: 'rgba(255,255,255,0.15)',
+              borderRadius: RADIUS.sm,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Icon icon="mdi:account" width={18} color={COLORS.primary} />
-          </Box>
-          <Box>
-            <Typography sx={{ fontSize: '13px', fontWeight: 600, color: COLORS.textPrimary, lineHeight: 1.2 }}>
-              {user?.displayName ?? 'Admin'}
-            </Typography>
-            <Typography sx={{ fontSize: '11px', color: COLORS.textMuted }}>
-              {user?.email ?? ''}
-            </Typography>
-          </Box>
+              justifyContent: 'center'
+            }}>
+              <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '18px' }}>S</Typography>
+            </Box>
+          )}
         </Box>
 
-        <Tooltip title="Logout">
-          <IconButton onClick={handleLogout} size="small" sx={{ color: COLORS.textMuted }}>
-            <Icon icon="mdi:logout" width={18} />
-          </IconButton>
-        </Tooltip>
+        {/* ── Navigation ────────────────────────────── */}
+        <Box
+          className="flex flex-col gap-1 flex-grow"
+          sx={{
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            scrollbarWidth: 'none', // Hide for Firefox
+            '&::-webkit-scrollbar': { display: 'none' }, // Hide for Chrome/Safari
+          }}
+        >
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.path} to={item.path} style={{ textDecoration: 'none' }}>
+              {({ isActive }) => (
+                <Tooltip title={isCollapsed ? item.label : ''} placement="right">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: isCollapsed ? 'center' : 'flex-start',
+                      gap: isCollapsed ? 0 : '10px',
+                      padding: '10px',
+                      borderRadius: RADIUS.md,
+                      cursor: 'pointer',
+                      transition: TRANSITIONS.standard,
+                      backgroundColor: isActive ? SB.navActiveBg : SB.navDefault,
+                      color: isActive ? SB.navActiveText : SB.navText,
+                      fontWeight: isActive ? TYPOGRAPHY.weights.semibold : TYPOGRAPHY.weights.medium,
+                      fontSize: TYPOGRAPHY.sizes.sm,
+                      '&:hover': {
+                        backgroundColor: isActive ? SB.navActiveBg : SB.navHoverBg,
+                        color: SB.navActiveText,
+                      },
+                    }}
+                  >
+                    <Icon icon={item.icon} width={22} />
+                    {!isCollapsed && (
+                      <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', whiteSpace: 'nowrap' }}>
+                        {item.label}
+                      </Typography>
+                    )}
+                  </Box>
+                </Tooltip>
+              )}
+            </NavLink>
+          ))}
+        </Box>
+
+        <Divider sx={{ my: 2, borderColor: SB.divider }} />
+
+        {/* ── User + Logout ────────────────────────── */}
+        <Box
+          className={`flex ${isCollapsed ? 'flex-col' : 'items-center'} justify-between px-1 pb-4`}
+          sx={{ gap: isCollapsed ? 2 : 1 }}
+        >
+          <Box className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2'}`} sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Tooltip title={isCollapsed ? (user?.displayName ?? 'Admin') : ''} placement="right">
+              <Box
+                sx={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: RADIUS.full,
+                  backgroundColor: SB.avatarBg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Icon icon="mdi:account" width={18} color="rgba(255,255,255,0.9)" />
+              </Box>
+            </Tooltip>
+            {!isCollapsed && (
+              <Box sx={{ minWidth: 0, overflow: 'hidden' }}>
+                <Typography sx={{ fontSize: '13px', fontWeight: 600, color: SB.textPrimary, lineHeight: 1.2, whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+                  {user?.displayName ?? 'Admin'}
+                </Typography>
+                <Typography sx={{ fontSize: '11px', color: SB.textMuted, whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+                  {user?.email ?? ''}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Tooltip title="Logout">
+              <IconButton
+                onClick={handleLogout}
+                size="small"
+                sx={{
+                  color: SB.logoutColor,
+                  '&:hover': { color: '#fff', backgroundColor: 'rgba(255,255,255,0.12)' },
+                }}
+              >
+                <Icon icon="mdi:logout" width={18} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
       </Box>
+
+      {/* ── Toggle Button (Floating OUTSIDE content wrapper) ── */}
+      <IconButton
+        onClick={onToggle}
+        size="small"
+        sx={{
+          position: 'absolute',
+          right: '-14px',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          zIndex: 100, // Very high z-index
+          backgroundColor: '#FFFFFF',
+          color: COLORS.primary,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)', // Stronger shadow
+          border: `1px solid ${COLORS.border}`,
+          width: 28,
+          height: 28,
+          '&:hover': {
+            backgroundColor: COLORS.primaryBg,
+            transform: 'translateY(-50%) scale(1.1)'
+          },
+          transition: TRANSITIONS.fast,
+        }}
+      >
+        <Icon icon={isCollapsed ? 'mdi:chevron-right' : 'mdi:chevron-left'} width={18} />
+      </IconButton>
     </Box>
   );
 };
